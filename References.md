@@ -1,0 +1,84 @@
+# References
+
+Official documentation for everything Meal Magician uses. Add a row when you adopt something new.
+
+## Platform and frameworks
+
+| What | Docs |
+|---|---|
+| Java 25 | https://docs.oracle.com/en/java/javase/25/ |
+| Spring Boot | https://docs.spring.io/spring-boot/ |
+| Spring Modulith | https://docs.spring.io/spring-modulith/reference/ |
+| Spring Security (OAuth2 login) | https://docs.spring.io/spring-security/reference/servlet/oauth2/login/ |
+| Spring Session JDBC | https://docs.spring.io/spring-session/reference/ |
+| Google Cloud Console (OAuth clients) | https://console.cloud.google.com/auth/clients |
+| Spring AI (Phase 7) | https://docs.spring.io/spring-ai/reference/ |
+| Flyway | https://documentation.red-gate.com/flyway |
+| Lombok | https://projectlombok.org/features/ |
+| Spring Modulith `ApplicationModule` / `Documenter` | https://docs.spring.io/spring-modulith/reference/fundamentals.html |
+
+## UI
+
+| What | Docs |
+|---|---|
+| JTE | https://jte.gg/ |
+| htmx | https://htmx.org/docs/ |
+| Alpine.js (CSP build) | https://alpinejs.dev/advanced/csp |
+| Tailwind CSS (standalone CLI) | https://tailwindcss.com/docs |
+| htmx configuration (`htmx-config`, `responseHandling`) | https://htmx.org/docs/#config |
+| htmx response headers (`HX-Retarget`, `HX-Reswap`, `HX-Redirect`) | https://htmx.org/reference/#response_headers |
+| htmx npm package (vendored file source) | https://www.npmjs.com/package/htmx.org |
+| `@alpinejs/csp` npm package (vendored file source) | https://www.npmjs.com/package/@alpinejs/csp |
+| Tailwind CSS v4 (`@theme`, `@source`) | https://tailwindcss.com/docs/functions-and-directives |
+| Content-Security-Policy | https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP |
+| Service Worker API | https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API |
+| Web app manifest (installability, maskable icons) | https://web.dev/articles/add-manifest |
+| Spring MVC `LocaleResolver` | https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet/localeresolver.html |
+| PWA / Web App Manifest | https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps |
+
+## Data, testing, tooling
+
+| What | Docs |
+|---|---|
+| PostgreSQL | https://www.postgresql.org/docs/ |
+| pgvector | https://github.com/pgvector/pgvector |
+| H2 | https://h2database.com/html/features.html |
+| Spring Data JPA | https://docs.spring.io/spring-data/jpa/reference/ |
+| HikariCP (connection pool) | https://github.com/brettwooldridge/HikariCP#gear-configuration-knobs-baby |
+| Spring Boot: Testcontainers and `@ServiceConnection` | https://docs.spring.io/spring-boot/reference/testing/testcontainers.html |
+| pgvector Docker image | https://hub.docker.com/r/pgvector/pgvector |
+| Testcontainers (Java) | https://java.testcontainers.org/ |
+| Playwright for Java | https://playwright.dev/java/ |
+| JaCoCo | https://www.jacoco.org/jacoco/trunk/doc/ |
+| JaCoCo Gradle plugin | https://docs.gradle.org/current/userguide/jacoco_plugin.html |
+| Spotless (Gradle) | https://github.com/diffplug/spotless/tree/main/plugin-gradle |
+| google-java-format | https://github.com/google/google-java-format |
+| Checkstyle | https://checkstyle.org/ |
+| Gradle Java toolchains + foojay resolver | https://docs.gradle.org/current/userguide/toolchains.html |
+| Gradle version catalogs | https://docs.gradle.org/current/userguide/version_catalogs.html |
+| JTE Gradle plugin | https://jte.gg/gradle-plugin/ |
+| Gradle | https://docs.gradle.org/current/userguide/userguide.html |
+| Task | https://taskfile.dev/ |
+| Tailwind standalone CLI (releases and `sha256sums.txt`) | https://github.com/tailwindlabs/tailwindcss/releases |
+| APM | https://github.com/microsoft/apm |
+| ImageMagick (only `scripts/generate-icons.sh`) | https://imagemagick.org/script/command-line-processing.php |
+
+## Services
+
+| What | Docs |
+|---|---|
+| Google OAuth / OIDC | https://developers.google.com/identity/openid-connect/openid-connect |
+| Google Cloud Run | https://cloud.google.com/run/docs |
+| Workload Identity Federation (GitHub) | https://github.com/google-github-actions/auth |
+| `google-github-actions/setup-gcloud` (gcloud in a workflow) | https://github.com/google-github-actions/setup-gcloud |
+| `gcloud run deploy` | https://cloud.google.com/sdk/gcloud/reference/run/deploy |
+| Secret Manager | https://cloud.google.com/secret-manager/docs |
+| Neon | https://neon.com/docs |
+| GitHub Actions | https://docs.github.com/en/actions |
+| Dependabot configuration | https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference |
+| GitHub Wiki (and pushing to its git repo) | https://docs.github.com/en/communities/documenting-your-project-with-wikis/adding-or-editing-wiki-pages-locally |
+| `arduino/setup-task` (installs Task in CI) | https://github.com/arduino/setup-task |
+| `gradle/actions/setup-gradle` | https://github.com/gradle/actions/blob/main/docs/setup-gradle.md |
+| Trivy and `aquasecurity/trivy-action` | https://trivy.dev/docs/ |
+| actionlint (workflow linter, handy before pushing) | https://github.com/rhysd/actionlint |
+| GHCR | https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry |

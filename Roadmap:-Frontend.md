@@ -1,0 +1,15 @@
+# Roadmap: Frontend
+
+Planned UI work (JTE + htmx + Alpine + Tailwind), by `PLAN.md` phase. Move items to
+[[Current State: Frontend]] when they land.
+
+- **Phase 0 (rest):** a sign-out button in the header and applying the stored per-user language
+  (`app_user.locale` exists, nothing uses it yet); real PWA artwork comes in Phase 5.
+- **Phase 1:** invite and member screens, allowlist admin page (household create/switch/rename
+  landed in #41; a switcher inside the header is still open).
+- **Phase 2:** meal library list/search, meal form, phone quick-add.
+- **Phase 3:** week view (grid on desktop, day list on phone), slot editing, week navigation,
+  conflict messages.
+- **Phase 4:** copy day/week dialogs, template picker, occasion pages.
+- **Phase 5:** rating prompts, print view, share link page, PWA polish (icons, install hint).
+- **Phase 7:** "suggest my week" and chat-style refinement UI.

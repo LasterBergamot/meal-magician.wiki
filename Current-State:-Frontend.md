@@ -1,0 +1,109 @@
+# Current State: Frontend
+
+What exists in `main` today (issue #13). The page is a hello page: the point is that the layout,
+translations, styling, htmx, Alpine, the PWA files and the security headers all work together
+before real screens are built on top. Planned UI work: [[Roadmap: Frontend]].
+
+## Pages and templates
+
+- `src/main/jte/layout/base.jte` is the frame of every page: header (brand, the current household as a link
+  to `/households`, the HU/EN language links), `<main>` with an empty `#error-slot`, footer.
+  On a phone the header collapses behind a menu button (an Alpine component); from the `md`
+  breakpoint (768 px) it is shown in full. Touch targets are at least 44 px.
+- `hello/page.jte` + `hello/_greeting.jte`: the temporary home page `/`. The "Refresh" button
+  asks `/` again through htmx; because the request carries `HX-Request`, the controller returns
+  only the `_greeting` fragment. Every later screen follows this pattern (`Htmx.view(...)`).
+- `error/page.jte` + `error/_message.jte`: our 404, 403 and 500 pages (`AppErrorController`;
+  other statuses show the 500 text). A normal request gets a full page. An htmx request gets the
+  fragment, and `HX-Retarget` puts it into `#error-slot` so the page around it stays intact.
+  Exception: htmx 401/403 responses make `app.js` send the whole page to `/`, because an expired
+  session looks like a 403; the server also answers an anonymous htmx request with 401 +
+  `HX-Redirect: /login` (#12), which htmx follows by itself.
+- Every template declares `@param ViewContext ctx`. `ViewContextAdvice` puts it into every
+  controller's model, so templates write `ctx.t("key")` for text and nothing has to be passed by
+  hand. `ViewContext` also carries `household`, the header's household (#41): its `name()` is `null` for a
+  signed-in person with no household, whose header then says "Create a household"; the whole
+  field is `null` on public pages.
+- `household/page.jte` + `_content.jte`, `_create.jte`, `_rename.jte`: the `/households` page
+  (#41). It lists my households with my role, a "Switch" button for each other one and the
+  current one marked, a rename form (owners of the current household only) and a create form.
+  The forms are htmx posts. A rejected form answers 422 (or 409 when someone else renamed the
+  household first) with just that form, error inside it and the typed text kept; a success sends
+  the browser on with `Htmx.redirect` (`HX-Redirect`, because a plain 302 would be followed
+  inside htmx's fetch and swap a whole page into the form). A header dropdown for switching is
+  not built: switching happens on this page.
+
+## Styling: Tailwind
+
+The standalone CLI (no Node) compiles `src/main/css/app.css` into
+`src/main/resources/static/css/app.css`. That output is generated and git-ignored.
+- `task serve` runs `tailwindcss --watch` next to the app, and in the `dev` profile the app
+  serves static files straight from `src/main/resources/static`, so a class change shows after a
+  browser reload without restarting anything.
+- `./gradlew build` runs the CLI once, minified (Gradle task `tailwindBuild`, before
+  `processResources`). Without `task install` it stops with "run `task install`".
+- Tailwind v4 is configured in CSS (`@theme`, `@source`), there is no `tailwind.config.js`. It
+  only looks for class names in the templates and in `app.js`.
+
+## Client-side JavaScript (all local, no CDN, no build step)
+
+`src/main/resources/static/js/`:
+- `htmx.min.js` 2.0.11 and `alpine-csp.min.js` 3.17.5 (Alpine's CSP build). Versions, source and
+  SHA-256 are recorded in `VENDORED.md` next to them.
+- `app.js` (ours): registers the Alpine components (`menu`), adds the CSRF header to htmx
+  requests from `<meta name="_csrf">` tags, and redirects to `/` on an htmx 401/403.
+- `sw-register.js` registers the service worker.
+
+The layout configures htmx for the strict CSP through a `htmx-config` meta tag: no `eval`, no
+script tags in swapped content, no injected `<style>`, no history snapshots in localStorage.
+Why no inline script anywhere: see "Security headers" below. Alpine's CSP build cannot evaluate
+expressions like `open = !open`, so a template only names a component (`x-data="menu"`,
+`x-on:click="toggle"`) and the logic lives in `app.js`.
+
+## Translations (i18n)
+
+- Texts live in `src/main/resources/messages_hu.properties` (default) and
+  `messages_en.properties`; a template writes `${ctx.t("hello.title")}`. Placeholders are
+  `{0}`, `{1}` (apostrophes must be doubled).
+- `shared.i18n.Messages` is the helper (public API of the `shared` module). A missing key throws
+  on purpose.
+- The language links in the header go to `?lang=hu` / `?lang=en`. `LanguageSwitchInterceptor`
+  stores the choice in the cookie `mm_lang` (one year, `HttpOnly`, `SameSite=Lax`). The browser's
+  `Accept-Language` is ignored: Hungarian is the default. Anything other than hu/en is ignored.
+- **Not yet per user:** the issue asks for the choice to persist per user. `app_user.locale`
+  exists since #12 but nothing reads or writes it yet; the cookie still decides. Applying the
+  stored language after sign-in is planned with the profile screen (Phase 1).
+- Guard tests (`UiGuardTest`): both bundles have the same keys and placeholders, every
+  `ctx.t("key")` in a template exists, and no template contains hard-coded visible text.
+
+## Security headers
+
+`shared.web.SecurityHeadersFilter` adds, to every response (including errors and static files),
+a Content-Security-Policy without `unsafe-inline`/`unsafe-eval` (everything must come from our own
+origin, `frame-ancestors 'none'`), `X-Content-Type-Options: nosniff` and
+`Referrer-Policy: same-origin`. It is a plain filter that runs before Spring Security's chain, so
+login redirects and 401/403 answers carry the policy too; Spring Security adds `X-Frame-Options` and
+HSTS. Consequences for templates: no inline `<script>`, no `onclick=`-style
+handlers, no `style=` attributes (`UiGuardTest` checks it).
+
+**CSRF:** the layout writes `<meta name="_csrf">` and `<meta name="_csrf_header">` only when a
+`CsrfMetaSource` bean exists. `identity.internal.SecurityConfig` publishes it (#12), so every page
+rendered through Spring Security has them and `app.js` sends the header on htmx requests.
+
+## Sign-in page (#12)
+
+`login/page.jte` (served by `identity.internal.LoginController` at `/login`, the only page an
+anonymous visitor sees) has one link, "Sign in with Google", to `/oauth2/authorization/google`.
+`?error` shows a retry notice (cancelled consent) and `?logout` a "signed out" notice. A refused
+account does not come back here: it gets the 403 error page. A person who is already signed in is
+sent to `/`. There is no sign-out button in the header yet (`POST /logout` works).
+
+## PWA shell (D5)
+
+`manifest.webmanifest` (served as `application/manifest+json` by `ManifestController`), icons in
+`static/icons/` (192, 512, maskable 512, `apple-touch-icon`; placeholder artwork generated by
+`scripts/generate-icons.sh`) and `sw.js`, which only caches `/css`, `/js`, `/icons` and the
+manifest (stale-while-revalidate). It never caches HTML or htmx fragments and there is no offline
+mode. While developing, tick "Update on reload" in the browser's dev tools, or a cached old
+stylesheet will confuse you. Chromium reports the manifest as installable; installing on a real
+Android/iOS phone is still a manual check (see the PR for the steps).
